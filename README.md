@@ -1,13 +1,13 @@
-# Kobo Chess
+# KOChess
 
-> **Part of [KoboKit](https://github.com/mlongval/KoboKit)**, a small app system for Kobo e-readers built
+> **Part of [KOKit](https://github.com/mlongval/KOKit)**, a small app system for Kobo e-readers built
 > on KOReader. **Start there** for simple installation instructions.
 >
 > ⚠️ **Written by an AI, no warranty.** This code was written almost
 > entirely by Claude (Anthropic's AI). It comes with no guarantee of any
 > kind, including fitness for any purpose. It may crash, lose your data,
 > or stop your Kobo from working. That would not be my fault. Read the
-> [disclaimer](https://github.com/mlongval/KoboKit/blob/main/DISCLAIMER.md) and back up your Kobo first.
+> [disclaimer](https://github.com/mlongval/KOKit/blob/main/DISCLAIMER.md) and back up your Kobo first.
 
 ![version](https://img.shields.io/badge/version-0.01-c05621?style=flat-square)
 ![platform](https://img.shields.io/badge/platform-Kobo%20eReader-2f3437?style=flat-square)
@@ -22,7 +22,7 @@ NickelMenu entry so it opens in two taps from the home screen. Runs on an
 Elipsa (2021) and on a 2013 Aura alike.
 
 <p align="center">
-  <img src="device.jpg" alt="Kobo Chess running on a Kobo Elipsa" width="480">
+  <img src="device.jpg" alt="KOChess running on a Kobo Elipsa" width="480">
   <br>
   <sub>On the device. This photo predates the current piece set — see below.</sub>
 </p>
@@ -773,10 +773,10 @@ license:
 
 ## Issues
 
-Please open issues on [KoboKit](https://github.com/mlongval/KoboKit/issues) using its forms, and read
-[how issues work](https://github.com/mlongval/KoboKit/blob/main/CONTRIBUTING.md) first. Fixes are made by
+Please open issues on [KOKit](https://github.com/mlongval/KOKit/issues) using its forms, and read
+[how issues work](https://github.com/mlongval/KOKit/blob/main/CONTRIBUTING.md) first. Fixes are made by
 Claude Code, so only clearly described, reproducible problems and concrete
 change requests are accepted.
 
 Thank you to the **KOReader team**, whose reader and plugin system this is
-built on. Full credits for KoboKit: [CREDITS.md](https://github.com/mlongval/KoboKit/blob/main/CREDITS.md).
+built on. Full credits for KOKit: [CREDITS.md](https://github.com/mlongval/KOKit/blob/main/CREDITS.md).

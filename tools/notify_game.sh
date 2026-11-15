@@ -53,4 +53,4 @@ fi
 curl -s -m 10 -o /dev/null \
     "https://api.telegram.org/bot$TOKEN/sendMessage" \
     --data-urlencode "chat_id=$CHAT" \
-    --data-urlencode "text=KoboChess: $TEXT" || true
+    --data-urlencode "text=KOChess: $TEXT" || true

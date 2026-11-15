@@ -267,7 +267,7 @@ function Game:toPgn(opts)
         white, black = "Player 1", "Player 2"
     else
         local player_is_white = (self.player_colour == Board.WHITE)
-        local engine_name = opts.engine_name or "Kobo Chess"
+        local engine_name = opts.engine_name or "KOChess"
         local player = opts.player_name or "Player"
         white = player_is_white and player or engine_name
         black = player_is_white and engine_name or player

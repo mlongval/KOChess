@@ -1,5 +1,5 @@
 [Unit]
-# KoboChess: Claude as a UCI engine, always listening.
+# KOChess: Claude as a UCI engine, always listening.
 #
 # The Kobo has no way to start anything on this machine, so the daemon has to
 # be up before the game asks for it -- picking Claude under Options -> Engine
@@ -13,7 +13,7 @@
 #   journalctl --user -u claude-engine -f      # watch a game as it is played
 #
 # Lingering is on for this user, so it runs whether or not anyone is logged in.
-Description=KoboChess: Claude as a UCI engine for the Kobo
+Description=KOChess: Claude as a UCI engine for the Kobo
 After=network-online.target tailscaled.service
 Wants=network-online.target
 

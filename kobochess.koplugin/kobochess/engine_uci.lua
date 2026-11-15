@@ -63,7 +63,7 @@ end
 local function reap(pid, attempts)
     if ffiutil.isSubProcessDone(pid) then return end
     if attempts <= 0 then
-        logger.warn("KoboChess: gave up collecting engine process", pid)
+        logger.warn("KOChess: gave up collecting engine process", pid)
         return
     end
     UIManager:scheduleIn(0.2, function() reap(pid, attempts - 1) end)
@@ -230,7 +230,7 @@ end
 
 function UciEngine:send(line)
     if not self.write_fd then return false end
-    logger.dbg("KoboChess UCI >", line)
+    logger.dbg("KOChess UCI >", line)
     return ffiutil.writeToFD(self.write_fd, line .. "\n")
 end
 
@@ -285,7 +285,7 @@ local function parseScore(kind, value)
 end
 
 function UciEngine:handleLine(line)
-    logger.dbg("KoboChess UCI <", line)
+    logger.dbg("KOChess UCI <", line)
 
     if line == "uciok" then
         self:configure()
@@ -449,7 +449,7 @@ function UciEngine:poll()
         self.state = "dead"
         self.pid = nil
         self.on_done, self.on_progress, self.pending = nil, nil, nil
-        logger.warn("KoboChess: UCI engine exited unexpectedly:", self.path)
+        logger.warn("KOChess: UCI engine exited unexpectedly:", self.path)
         if on_done then on_done(nil, nil, "the engine stopped unexpectedly") end
         return "error"
     end
@@ -460,7 +460,7 @@ function UciEngine:poll()
         self:close()
         self.state = "dead"
         self.on_done, self.on_progress, self.pending = nil, nil, nil
-        logger.warn("KoboChess: UCI engine did not answer in time:", self.path)
+        logger.warn("KOChess: UCI engine did not answer in time:", self.path)
         if on_done then on_done(nil, nil, "the engine did not answer") end
         return "error"
     end

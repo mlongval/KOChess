@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        **Please read [CONTRIBUTING.md](https://github.com/mlongval/KoboKit/blob/main/CONTRIBUTING.md) first.**
+        **Please read [CONTRIBUTING.md](https://github.com/mlongval/KOKit/blob/main/CONTRIBUTING.md) first.**
         The maintainer doesn't write code; issues are passed as they are to Claude Code to investigate.
         Write it so that someone who can't ask you questions can reproduce the problem.
         Vague reports are closed without a reply.
@@ -14,7 +14,7 @@ body:
     attributes:
       label: Before you start
       options:
-        - label: I have read the [disclaimer](https://github.com/mlongval/KoboKit/blob/main/DISCLAIMER.md) and understand there is no warranty and no promise of a fix.
+        - label: I have read the [disclaimer](https://github.com/mlongval/KOKit/blob/main/DISCLAIMER.md) and understand there is no warranty and no promise of a fix.
           required: true
         - label: This issue is about one problem only.
           required: true
@@ -29,15 +29,15 @@ body:
   - type: input
     id: versions
     attributes:
-      label: KOReader and KoboKit versions
-      placeholder: "KOReader v2026.03, KoboKit v0.1.0"
+      label: KOReader and KOKit versions
+      placeholder: "KOReader v2026.03, KOKit v0.1.0"
     validations:
       required: true
   - type: dropdown
     id: app
     attributes:
       label: Which part
-      options: [Home, Reader, Notan, Chess, Solitaire, Files, Settings, Device menu / light, Learning languages, KoboHub (Kobo side), KoboHub (server), Tailscale, Installation, Other]
+      options: [Home, Reader, Notan, Chess, Solitaire, Files, Settings, Device menu / light, Learning languages, KOHub (Kobo side), KOHub (server), Tailscale, Installation, Other]
     validations:
       required: true
   - type: textarea

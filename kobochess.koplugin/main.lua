@@ -1,11 +1,11 @@
 --[[--
-Kobo Chess — play chess against an engine, inside KOReader.
+KOChess — play chess against an engine, inside KOReader.
 
 This module is only the entry point: it registers the menu item and the
 gesture action, restores the saved game, and opens the board. Everything of
 substance lives in `chesswidget.lua` (the UI) and `kobochess/` (the engine).
 
-@module koplugin.KoboChess
+@module koplugin.KOChess
 --]]--
 
 local DataStorage = require("datastorage")
@@ -24,12 +24,12 @@ local Game = require("kobochess.game")
 -- Kobo home screen without going through KOReader's menus.
 local AUTOSTART_FLAG = "kobochess_autostart"
 
-local KoboChess = WidgetContainer:extend{
+local KOChess = WidgetContainer:extend{
     name = "kobochess",
     is_doc_only = false,
 }
 
-function KoboChess:onDispatcherRegisterActions()
+function KOChess:onDispatcherRegisterActions()
     Dispatcher:registerAction("kobochess_open", {
         category = "none",
         event = "KoboChessOpen",
@@ -38,7 +38,7 @@ function KoboChess:onDispatcherRegisterActions()
     })
 end
 
-function KoboChess:init()
+function KOChess:init()
     self:onDispatcherRegisterActions()
     self.settings_path = DataStorage:getSettingsDir() .. "/kobochess.lua"
     self.ui.menu:registerToMainMenu(self)
@@ -50,7 +50,7 @@ function KoboChess:init()
     end
 end
 
-function KoboChess:addToMainMenu(menu_items)
+function KOChess:addToMainMenu(menu_items)
     menu_items.kobochess = {
         text = _("Chess"),
         sorting_hint = "more_tools",
@@ -58,13 +58,13 @@ function KoboChess:addToMainMenu(menu_items)
     }
 end
 
-function KoboChess:onKoboChessOpen()
+function KOChess:onKoboChessOpen()
     self:openChess()
     return true
 end
 
 --- Check for, and clear, the autostart flag written by the NickelMenu entry.
-function KoboChess:consumeAutostartFlag()
+function KOChess:consumeAutostartFlag()
     local flag = DataStorage:getSettingsDir() .. "/" .. AUTOSTART_FLAG
     if lfs.attributes(flag, "mode") ~= "file" then
         return false
@@ -76,17 +76,17 @@ function KoboChess:consumeAutostartFlag()
 end
 
 --- Load the saved game, or start a fresh one if there is nothing usable.
-function KoboChess:loadGame(settings)
+function KOChess:loadGame(settings)
     local saved = settings:readSetting("game")
     if saved then
         local game = Game.fromTable(saved)
         if game then return game end
-        logger.warn("KoboChess: saved game could not be restored, starting a new one")
+        logger.warn("KOChess: saved game could not be restored, starting a new one")
     end
     return Game.new{ level = settings:readSetting("level") or 4 }
 end
 
-function KoboChess:openChess()
+function KOChess:openChess()
     if self.chess_widget then return end
 
     local settings = LuaSettings:open(self.settings_path)
@@ -107,4 +107,4 @@ function KoboChess:openChess()
     UIManager:show(self.chess_widget)
 end
 
-return KoboChess
+return KOChess

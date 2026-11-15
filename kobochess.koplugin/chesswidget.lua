@@ -791,7 +791,7 @@ function ChessWidget:openingName()
         return entry and entry.name
     end)
     if not ok then
-        logger.warn("KoboChess: opening names unavailable:", name)
+        logger.warn("KOChess: opening names unavailable:", name)
         name = nil
     end
     self.opening_cache = { key = key, name = name }
@@ -994,7 +994,7 @@ function ChessWidget:commitPlayerMove(move)
 
     local mover = self.game.board.side
     if not self.game:play(move) then
-        logger.warn("KoboChess: refused to play an illegal move")
+        logger.warn("KOChess: refused to play an illegal move")
         return
     end
     -- Making the move presses the clock; there is no button to forget.
@@ -1119,7 +1119,7 @@ end
 --- Whatever went wrong, the game has to stay playable, so fall back to the
 --- engine that cannot fail to start.
 function ChessWidget:onEngineFailure(err)
-    logger.err("KoboChess: engine failed:", tostring(err))
+    logger.err("KOChess: engine failed:", tostring(err))
     self:stopPolling()
     self.thinking = false
 
@@ -1198,7 +1198,7 @@ function ChessWidget:finishEngineTurn(uci, info, failure)
     end
 
     if info then
-        logger.dbg(("KoboChess: depth %d, %d nodes")
+        logger.dbg(("KOChess: depth %d, %d nodes")
             :format(info.depth or 0, info.nodes or 0))
     end
 
@@ -1207,7 +1207,7 @@ function ChessWidget:finishEngineTurn(uci, info, failure)
     -- playing something illegal here would corrupt the game.
     local move = self.game.board:moveFromUci(uci)
     if not move then
-        logger.err("KoboChess: engine move is not legal in the live position:", uci)
+        logger.err("KOChess: engine move is not legal in the live position:", uci)
         self:updateStatus(_("Engine error — your move"))
         self:refreshStatus()
         return
@@ -1710,7 +1710,7 @@ end
 
 function ChessWidget:onExportPgn()
     local path = self:pgnPath()
-    local pgn = self.game:toPgn{ engine_name = "Kobo Chess" }
+    local pgn = self.game:toPgn{ engine_name = "KOChess" }
     local file, err = io.open(path, "w")
     if not file then
         UIManager:show(InfoMessage:new{

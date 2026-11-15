@@ -1,4 +1,4 @@
-# Kobo Chess — NickelMenu entry.
+# KOChess — NickelMenu entry.
 #
 # Copy this file to /mnt/onboard/.adds/nm/kobochess on the device, and
 # kobochess-launch.sh to /mnt/onboard/.adds/kobochess-launch.sh.

@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        **Please read [CONTRIBUTING.md](https://github.com/mlongval/KoboKit/blob/main/CONTRIBUTING.md) first.**
+        **Please read [CONTRIBUTING.md](https://github.com/mlongval/KOKit/blob/main/CONTRIBUTING.md) first.**
         Requests are passed as they are to Claude Code, so they must be concrete. Good: "Notan's Grid button should also offer 4×4."
         Not good: "make Notan better." Wish lists and requests for devices that can't be tested are closed.
   - type: checkboxes
@@ -19,7 +19,7 @@ body:
     id: app
     attributes:
       label: Which part
-      options: [Home, Reader, Notan, Chess, Solitaire, Files, Settings, Device menu / light, Learning languages, KoboHub (Kobo side), KoboHub (server), Documentation, Other]
+      options: [Home, Reader, Notan, Chess, Solitaire, Files, Settings, Device menu / light, Learning languages, KOHub (Kobo side), KOHub (server), Documentation, Other]
     validations:
       required: true
   - type: textarea

@@ -144,7 +144,7 @@ function BoardView:loadPieces()
                     original_in_nightmode = false,
                 }
             else
-                logger.warn("KoboChess: could not load piece image", path)
+                logger.warn("KOChess: could not load piece image", path)
                 self.piece_widgets[piece] = ImageWidget:new{
                     file = path,
                     width = self.piece_size,

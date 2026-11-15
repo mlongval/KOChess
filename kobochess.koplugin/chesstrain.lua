@@ -590,7 +590,7 @@ function TrainWidget:startPuzzle(puzzle, is_daily, initial)
     self:finishPuzzle(false, true)
     local session, err = puzzle and Puzzles.start(puzzle)
     if not session then
-        logger.warn("KoboChess: puzzle could not be set up:", puzzle and puzzle.id, err)
+        logger.warn("KOChess: puzzle could not be set up:", puzzle and puzzle.id, err)
         self.session = nil
         self:setStatus(_("No puzzle could be loaded."), "")
         self:refreshAll("full")

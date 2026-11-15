@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Cross-compile Stockfish for a Kobo, and install it as a Kobo Chess engine.
+# Cross-compile Stockfish for a Kobo, and install it as a KOChess engine.
 #
 #   tools/build_stockfish.sh              build for the device (armv7)
 #   tools/build_stockfish.sh --classic    Stockfish 11, for Kobos with little

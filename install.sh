@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Install Kobo Chess onto a Kobo running KOReader.
+# Install KOChess onto a Kobo running KOReader.
 #
 # Two ways to install:
 #

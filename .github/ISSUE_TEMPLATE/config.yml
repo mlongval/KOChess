@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: How issues work here (read first)
-    url: https://github.com/mlongval/KoboKit/blob/main/CONTRIBUTING.md
+    url: https://github.com/mlongval/KOKit/blob/main/CONTRIBUTING.md
     about: Only clearly described, reproducible issues are accepted.
   - name: KOReader help
     url: https://github.com/koreader/koreader/wiki

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Claude as a UCI engine, for KoboChess.
+Claude as a UCI engine, for KOChess.
 
 The Kobo cannot run a language model, and it does not need to: it already
 knows how to talk to an engine over a pipe. This program is a UCI engine that
@@ -55,7 +55,7 @@ import time
 import chess
 
 ENGINE_NAME = "Claude"
-ENGINE_AUTHOR = "KoboChess"
+ENGINE_AUTHOR = "KOChess"
 
 # --------------------------------------------------------------------------
 # Who Claude is playing as
@@ -138,7 +138,7 @@ class CliBackend:
     def __init__(self, binary="claude", model=None):
         self.binary = binary
         self.model = model
-        # Run somewhere empty. Started inside the KoboChess checkout, the CLI
+        # Run somewhere empty. Started inside the KOChess checkout, the CLI
         # would read the project's CLAUDE.md and settings and answer a chess
         # question with a repository in mind.
         self.cwd = tempfile.mkdtemp(prefix="kobochess-claude-")

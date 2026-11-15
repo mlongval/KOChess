@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the twelve chess piece images used by the Kobo Chess plugin.
+"""Generate the twelve chess piece images used by the KOChess plugin.
 
 The artwork is drawn here rather than shipped as third-party assets, so there
 is nothing to attribute and nothing to license. Shapes are described in a

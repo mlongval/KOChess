@@ -15,7 +15,7 @@ return {
     },
     game = {
         title = _("Game menu"),
-        text = _("Game ▾ opens the menu for the game you are playing:\n\n• New game: start over, as White, as Black, or two players on one Kobo\n• Start clock / Pause clock (two-player games with a clock)\n• Resign: give up this game\n• Export PGN: save the game as a file\n• Copy FEN: copy the position as one line of text\n\nThe game is saved after every move, so you never lose it by closing Chess or letting the Kobo sleep."),
+        text = _("Game ▾ opens the menu for the game you are playing:\n\n• New game: start over, as White, as Black, or two players on one Kobo\n• Start clock / Pause clock (two-player games with a clock)\n• Resign: give up this game\n• Export PGN: save the game as a file\n• Copy FEN: copy the position as one line of text\n• Online games: play against another person on your chess server\n\nThe game is saved after every move, so you never lose it by closing Chess or letting the Kobo sleep."),
     },
     undo = {
         title = _("Undo"),
@@ -159,5 +159,79 @@ return {
     opening_flip = {
         title = _("Flip"),
         text = _("Flip turns the board around, so you can see the position from the other side. The side you are learning stays the same."),
+    },
+
+    -- Online play (chessonline.lua, chessonlinegame.lua)
+    online = {
+        title = _("Online games"),
+        text = _("Online games opens your games on your chess server: games against another person (or the server's own computer), played turn by turn. The same games are on the server's web page, so a game started on a phone can go on here, and the other way round.\n\nThis needs Wi-Fi. The first time, you sign in with the name and password you use on the web page.\n\nThe game on this Kobo is not touched: it waits for you, exactly as you left it."),
+    },
+    online_close = {
+        title = _("X: close Chess"),
+        text = _("The X at the top right closes Chess and takes you back to Home.\n\nNothing is lost: online games are kept on the server, and the game on this Kobo is saved."),
+    },
+    online_back = {
+        title = _("Back to the board"),
+        text = _("◀ Board closes the list of online games and goes back to the game on this Kobo, exactly as you left it."),
+    },
+    online_signin = {
+        title = _("Sign in"),
+        text = _("Type the name and password you use on your chess server's web page (set a password there first if you only use a link).\n\nThe Kobo then remembers you: it keeps the key the server gives back, not your password. Account ▾ › Sign out forgets it."),
+    },
+    online_new = {
+        title = _("New game"),
+        text = _("New game starts a game on the server. Choose the other player (or Stockfish, the server's computer, and how strong it plays), then your colour: White, Black, or let the server choose.\n\nThe other player finds the game on the server (and is told about it, if the server sends notices) and can answer from a phone, the web page or another Kobo."),
+    },
+    online_record = {
+        title = _("Record"),
+        text = _("Record shows the wins, losses and draws between the players on the server, and your own results against each opponent."),
+    },
+    online_list_refresh = {
+        title = _("Refresh"),
+        text = _("Refresh asks the server for your games again, and clears the screen.\n\nIf the Wi-Fi is off, it is switched on for this."),
+    },
+    online_account = {
+        title = _("Account"),
+        text = _("Account ▾ shows who is signed in and the server's address.\n\n• Sign in or Sign out\n• Server…: where the chess server is, if the Kobo does not find it by itself"),
+    },
+    online_server = {
+        title = _("Server"),
+        text = _("Normally the Kobo finds the chess server by itself: it is on the same machine as the reading devices' home server, on port 8540.\n\nIf it is somewhere else, type its address here, for example myserver.example.net. Leave it empty to go back to finding it by itself."),
+    },
+    online_game_menu = {
+        title = _("Game menu"),
+        text = _("Game ▾ for an online game holds:\n\n• Resign: give up this game (you are asked first)\n• Export PGN: save the game as a file\n• Copy FEN: copy the position as one line of text"),
+    },
+    online_draw = {
+        title = _("Draw"),
+        text = _("Draw offers your opponent a draw. They can accept or decline it; if they simply make a move instead, that declines it.\n\nWhen your opponent offers you a draw, the status line says so: tap Draw to accept or decline. Making a move declines it too."),
+    },
+    online_chat = {
+        title = _("Chat"),
+        text = _("Chat shows the messages of this game, and Send a message… writes one with the keyboard.\n\nWhen a new message arrives it is shown for a few seconds, and the button says how many you have not read yet."),
+    },
+    online_refresh = {
+        title = _("Refresh"),
+        text = _("Refresh clears the screen and asks the server at once whether your opponent has played.\n\nYou do not have to: while the game is on screen and the Wi-Fi is on, the Kobo asks by itself every 45 seconds. It never switches the Wi-Fi on just for that; Refresh does if it is off.\n\nTip: hold Refresh to choose how often the board cleans itself."),
+    },
+    online_menu = {
+        title = _("Online menu"),
+        text = _("Online ▾ holds:\n\n• Online games: the list of your games\n• New online game\n• Back to the game on this Kobo"),
+    },
+    online_local = {
+        title = _("Back to the game on this Kobo"),
+        text = _("This closes online play and goes back to the game on this Kobo (against the engine, or two players), exactly as you left it.\n\nYour online games stay on the server."),
+    },
+    online_resign = {
+        title = _("Resign"),
+        text = _("Resign gives up this online game: your opponent wins. You are asked to confirm first.\n\nThe server tells your opponent."),
+    },
+    online_undo = {
+        title = _("Undo"),
+        text = _("Against the server's computer, Undo takes back your last move and its answer, so it is your move again.\n\nAgainst a person there is no undo."),
+    },
+    online_hint = {
+        title = _("Hint"),
+        text = _("Against the server's computer, Hint asks the server for a good move: the piece to move and its square are marked.\n\nAgainst a person there are no hints."),
     },
 }

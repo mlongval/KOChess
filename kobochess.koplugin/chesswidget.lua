@@ -462,9 +462,11 @@ function ChessWidget:buildLayout()
         width = self.screen_w,
         fullscreen = true,
         align = "center",
-        title = _("Chess"),
+        title = self.title_text or _("Chess"),
         with_bottom_line = true,
-        close_callback = function() self:explain("close", function() self:onClose() end) end,
+        close_callback = function()
+            self:explain(self.close_help or "close", function() self:onTitleClose() end)
+        end,
         show_parent = self,
     }
 
@@ -484,40 +486,7 @@ function ChessWidget:buildLayout()
     -- menus at either end. Every button taken off the row is a button's worth
     -- of height given back to the board, which is the thing worth looking at.
     self.buttons = {}
-    local row = self:buildButtonRow({
-        { id = "game",  text = _("Game ▾"), callback = function()
-            self:explain("game", function() self:onGameMenu() end)
-        end },
-        -- Training (puzzles, famous games, openings) opens on a board of its
-        -- own, on top of this one; see chesstrain.lua.
-        { id = "train", text = _("Train ▾"), callback = function()
-            self:explain("train", function() self:onTrainMenu() end)
-        end },
-        { id = "undo",  text = _("Undo"), weight = 0.8, callback = function()
-            self:explain("undo", function() self:onUndo() end)
-        end },
-        { id = "hint",  text = _("Hint"), weight = 0.8, callback = function()
-            self:explain("hint", function() self:onHint() end)
-        end },
-        { id = "flip",  text = _("Flip"), weight = 0.8, callback = function()
-            self:explain("flip", function() self:onFlip() end)
-        end },
-        -- Tap to clear ghosting now, hold to change how often it happens by
-        -- itself. Ghosting is the one thing about an e-ink board that a user
-        -- can see and the program cannot, so it needs a manual override, and
-        -- it stays on the row rather than in a menu because it is the one
-        -- thing you reach for while looking at a smeared board.
-        { id = "refresh", text = _("Refresh"),
-          callback = function()
-              self:explain("refresh", function() self:onForceRefresh() end)
-          end,
-          hold_callback = function()
-              self:explain("refresh_interval", function() self:onChooseRefreshInterval() end)
-          end },
-        { id = "options", text = _("Options ▾"), weight = 1.25, callback = function()
-            self:explain("options", function() self:onOptionsMenu() end)
-        end },
-    }, margin)
+    local row = self:buildButtonRow(self:rowSpecs(), margin)
 
     -- The clocks, one at each end of the board, present only when there is a
     -- clock to show: a game with no time control should not pay for it in
@@ -552,11 +521,7 @@ function ChessWidget:buildLayout()
 
     -- Orientation follows the player's colour unless they have flipped the
     -- board by hand, in which case their choice is remembered.
-    local flipped = (self.game.player_colour == Board.BLACK)
-    if self.settings then
-        local saved = self.settings:readSetting("flipped")
-        if saved ~= nil then flipped = saved end
-    end
+    local flipped = self:initialFlipped()
 
     self.board_view = BoardView:new{
         board = self.game.board,
@@ -649,6 +614,54 @@ function ChessWidget:rebuildLayout()
         self:scheduleClockTick()
     end
     self:refreshAll("full")
+end
+
+--- The row of buttons under the board (an online game has its own).
+function ChessWidget:rowSpecs()
+    return {
+        { id = "game",  text = _("Game ▾"), callback = function()
+            self:explain("game", function() self:onGameMenu() end)
+        end },
+        -- Training (puzzles, famous games, openings) opens on a board of its
+        -- own, on top of this one; see chesstrain.lua.
+        { id = "train", text = _("Train ▾"), callback = function()
+            self:explain("train", function() self:onTrainMenu() end)
+        end },
+        { id = "undo",  text = _("Undo"), weight = 0.8, callback = function()
+            self:explain("undo", function() self:onUndo() end)
+        end },
+        { id = "hint",  text = _("Hint"), weight = 0.8, callback = function()
+            self:explain("hint", function() self:onHint() end)
+        end },
+        { id = "flip",  text = _("Flip"), weight = 0.8, callback = function()
+            self:explain("flip", function() self:onFlip() end)
+        end },
+        -- Tap to clear ghosting now, hold to change how often it happens by
+        -- itself. Ghosting is the one thing about an e-ink board that a user
+        -- can see and the program cannot, so it needs a manual override, and
+        -- it stays on the row rather than in a menu because it is the one
+        -- thing you reach for while looking at a smeared board.
+        { id = "refresh", text = _("Refresh"),
+          callback = function()
+              self:explain("refresh", function() self:onForceRefresh() end)
+          end,
+          hold_callback = function()
+              self:explain("refresh_interval", function() self:onChooseRefreshInterval() end)
+          end },
+        { id = "options", text = _("Options ▾"), weight = 1.25, callback = function()
+            self:explain("options", function() self:onOptionsMenu() end)
+        end },
+    }
+end
+
+--- Which way round the board starts.
+function ChessWidget:initialFlipped()
+    local flipped = (self.game.player_colour == Board.BLACK)
+    if self.settings then
+        local saved = self.settings:readSetting("flipped")
+        if saved ~= nil then flipped = saved end
+    end
+    return flipped
 end
 
 function ChessWidget:buildButtonRow(specs, margin)
@@ -1369,7 +1382,43 @@ function ChessWidget:onGameMenu()
           callback = function() self:onExportPgn() end, help = "export_pgn" },
         { text = _("Copy FEN"),
           callback = function() self:onCopyFen() end, help = "copy_fen" },
+        -- Games on the chess server, against another player: on a board
+        -- of their own, on top of this one (chessonline.lua).
+        { text = _("Online games…"), enabled = not self.thinking,
+          callback = function() self:openOnline() end, help = "online" },
     })
+end
+
+--- Online play, on top of the board: first the list of games on the
+-- server. The game here waits underneath, untouched, its clock stopped
+-- (as for training); it is saved before anything else happens, so nothing
+-- an online game does can reach it.
+function ChessWidget:openOnline()
+    if self.thinking or self.online_view then return end
+    if self.clock and self.clock:isRunning() then
+        self.clock:pause(nowSeconds())
+        self:stopClockTick()
+        self:updateClockText()
+    end
+    self:saveGame()
+    self.explained = self.explained or {}
+    local OnlineList = require("chessonline")
+    self.online_view = OnlineList:new{
+        settings = self.settings,
+        plugin_path = self.plugin_path,
+        -- shared, so an explanation seen on one screen is not shown again
+        explained = self.explained,
+        on_back = function()
+            self.online_view = nil
+            self.board_view:syncNightMode()
+            UIManager:setDirty(self, "full")
+        end,
+        on_close_app = function()
+            self.online_view = nil
+            self:onClose()
+        end,
+    }
+    UIManager:show(self.online_view, "full")
 end
 
 --- Everything to do with how the game looks and plays.
@@ -1772,6 +1821,11 @@ function ChessWidget:onShow()
     -- image and partial refreshes leave the previous screen showing through.
     UIManager:setDirty(self, "full")
     return true
+end
+
+--- The X in the title bar: close Chess (an online game closes more).
+function ChessWidget:onTitleClose()
+    return self:onClose()
 end
 
 function ChessWidget:onClose()

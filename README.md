@@ -71,7 +71,7 @@ toolchain to build and nothing to cross-compile for the device.
 
   | | |
   |---|---|
-  | **Game ▾** | New game · Start/pause clock · Resign · Export PGN · Copy FEN |
+  | **Game ▾** | New game · Start/pause clock · Resign · Export PGN · Copy FEN · Online games… |
   | **Train ▾** | Puzzles · Puzzle of the day · Famous games · Openings — see [Training](#training) |
   | **Options ▾** | Piece set · Engine · Level · Clock · Screen refresh · Coordinates on/off |
 
@@ -87,6 +87,8 @@ toolchain to build and nothing to cross-compile for the device.
   without restarting. Any further set dropped into `pieces/` appears there too.
 - The game is saved continuously, so it survives sleep, a KOReader restart,
   and a flat battery.
+- **Online games** against another person (or the server's Stockfish), turn
+  by turn, through your own chess server. See [Online play](#online-play).
 - **Training**: tactics puzzles with a personal puzzle rating, famous games
   to replay or to guess move by move, and an opening trainer. See
   [Training](#training).
@@ -95,6 +97,76 @@ toolchain to build and nothing to cross-compile for the device.
   Variation"…), and keeps the last name once the game leaves the book.
 - Full rules: castling, en passant, promotion (including underpromotion),
   the fifty-move rule, threefold repetition and insufficient material.
+
+## Online play
+
+**Game ▾ › Online games…** plays games against another person over the
+network, turn by turn, through a chess server: the ChessWeb companion
+server (a small standard-library Python web app with the same rules, its own
+web page for phones and computers, and Stockfish at the same six levels).
+It is optional: without it, everything else in Chess works as before. The
+games are the server's, so a game started on a phone goes on on the Kobo and
+the other way round.
+
+![An online game](screenshot-online.png)
+
+- **Signing in**: the same name and password as on the server's web page
+  (the server's keeper sets the password there, or with
+  `python3 app/server.py passwd NAME PASSWORD`). The Kobo keeps the key the
+  server gives back, never the password; **Account ▾ › Sign out** forgets it.
+- **The list** (title bar with X, your games on the server: your move first,
+  then the ones waiting for the other side, then the finished ones; the
+  opponent, your colour, the state and the last move). Tap one to play it.
+  **◀ Board** goes back to the game on this Kobo; **New game** (another
+  player, or Stockfish at one of the server's levels; White, Black or
+  either); **Record** (wins, losses and draws); **Refresh**; **Account ▾**
+  (sign in or out, **Server…**).
+- **An online game** is played on the same board, your colour at the
+  bottom. A move is sent to the server and shown once the server has
+  accepted it; if it is refused (the game moved on meanwhile, say), the
+  board stays as it was, the reason is shown, and the board catches up.
+  The other side's moves arrive by themselves (below) or with **Refresh**.
+  The status line says whose move it is and who the opponent is; the end of
+  the game (checkmate, resignation, an agreed draw…) is shown in it and in a
+  message.
+- Against a person: **Draw** (offer one; when the opponent has offered,
+  the status line says so and Draw answers it: accept or decline; a move
+  instead of an answer declines) and **Chat** (the messages, and *Send a
+  message…* with the keyboard; a new message is shown for a few seconds and
+  the button counts the unread ones). No hint and no undo, as on the server.
+- Against the server's Stockfish: **Undo** and **Hint**, asked of the server.
+- **Game ▾** (Resign, with a confirmation; Export PGN; Copy FEN), **Flip**,
+  **Online ▾** (the list, a new game, back to the game on this Kobo). Every
+  button and menu item explains itself the first time, as everywhere else.
+- **The game on this Kobo is never touched**: it is saved before online play
+  opens, waits underneath with its clock stopped, and nothing of an online
+  game is saved on the Kobo (Flip in an online game is not remembered
+  either). Back on the board, it is exactly as it was.
+
+**The network.** Requests run in a subprocess, so the screen never freezes.
+While an online game is on screen and the Wi-Fi is already on, the Kobo asks
+the server every 45 seconds whether anything changed (every 2 seconds while
+the server's Stockfish is thinking); that check never switches the Wi-Fi on.
+Signing in, Refresh, a move and the other things you ask for switch it on if
+it is off. When the server cannot be reached at all, Tailscale is started
+(or checked) through the KOTailScale add-on, if it is installed, and the
+request is tried once more.
+
+**Where the server is.** The Kobo looks for it on the machine of the
+reading devices' home server (KOHub): the host of KOReader's setting
+`kobohub_url`, or of the first line of
+`.adds/koreader/kobohub-address.txt`, with https and port 8540. To point
+it elsewhere: **Account ▾ › Server…** (a bare name means https and port
+8540; a full address such as `http://192.168.1.10:8540` is kept as it is;
+empty goes back to finding it by itself). The key, the name and the address
+are kept in `settings/kobochess.lua` (`online_key`, `online_name`,
+`online_url`).
+
+The server's HTTP API, as used here (`kobochess/online.lua`): `POST
+/api/login`, `GET /api/home`, `GET /api/meta`, `GET /api/games/<id>`
+(`?v=<version>` answers `{"same": true}` when nothing changed), `POST
+/api/games`, and `POST /api/games/<id>/move | resign | draw | chat | undo |
+hint`, with the player's key in the `X-Key` header.
 
 ## Training
 
@@ -549,7 +621,9 @@ kobochess.koplugin/       what gets copied to the device
   chesswidget.lua         the full-screen UI
   chesstrain.lua          training: puzzles, famous games, openings (its own screen)
   chesshelpdialog.lua     the first-use explanation of a button
-  chesshelptext.lua       the explanations (board, menus and training)
+  chesshelptext.lua       the explanations (board, menus, training, online)
+  chessonline.lua         online play: the list of games, sign-in, new game
+  chessonlinegame.lua     online play: one game on the board (subclass of chesswidget)
   boardview.lua           the 8x8 board, painted directly to the blitbuffer
   kobochess/
     board.lua             0x88 board, move generation, make/unmake, FEN
@@ -564,6 +638,7 @@ kobochess.koplugin/       what gets copied to the device
     puzzles.lua           puzzle collection, checking moves, puzzle rating
     masters.lua           famous games: stepping, guess the move
     openings.lua          opening names by position, the opening trainer
+    online.lua            the chess server: address, requests, its answers as games
   data/                   puzzles.tsv, openings.tsv, masters.pgn (see Training)
   engines/<name>/         an installed UCI engine (not tracked)
   pieces/<set>/           twelve piece images per set; pick one under Options
@@ -578,6 +653,8 @@ tools/notify_game.sh      what to do when the daemon has something to say
 test/perft.lua            move generation correctness
 test/search_test.lua      tactics, self-play, interruption, speed
 test/training_test.lua    PGN/SAN parsing, puzzles, openings, guess the move
+test/clock_test.lua       the clock
+test/online_test.lua      the online client's handling of the server's answers
 tools/build_puzzles.py    cuts the Lichess puzzle database down to data/puzzles.tsv
 tools/build_openings.sh   fetches the opening names, runs build_openings.lua
 nickelmenu/               the home-screen menu entry
@@ -595,6 +672,7 @@ luajit test/perft.lua 2      # arg = seconds allowed per position
 luajit test/search_test.lua
 luajit test/clock_test.lua
 luajit test/training_test.lua
+luajit test/online_test.lua  # KOREADER=<koreader dir> also tests real JSON decoding
 ```
 
 The clock takes "now" as an argument rather than reading it, the same way the

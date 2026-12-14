@@ -50,6 +50,7 @@ local BoardView = require("boardview")
 local Clock = require("kobochess.clock")
 local Engines = require("kobochess.engines")
 local Game = require("kobochess.game")
+local PhoneLayout = require("phonelayout")
 local Search = require("kobochess.search")
 local Widget = require("ui/widget/widget")
 
@@ -219,7 +220,11 @@ function ChessWidget:init()
     -- landscape, turn the screen upright for the game and put it back on
     -- close (see onCloseWidget); the reader underneath is covered meanwhile.
     self.saved_rotation = Screen:getRotationMode()
-    if Screen:getWidth() > Screen:getHeight() then
+    if PhoneLayout.phoneLandscape() then
+        -- The PinePhone: its screen is landscape and stays so; the board
+        -- goes at the left (buildPhoneLayout).
+        self.phone_layout = true
+    elseif Screen:getWidth() > Screen:getHeight() then
         Screen:setRotationMode(Screen.DEVICE_ROTATED_UPRIGHT)
         self.forced_portrait = true
     end
@@ -456,6 +461,7 @@ end
 -- left once the fixed chrome has been measured, so the layout adapts to the
 -- screen rather than assuming the Elipsa's dimensions.
 function ChessWidget:buildLayout()
+    if self.phone_layout then return self:buildPhoneLayout() end
     local margin = Size.padding.large
 
     self.title_bar = TitleBar:new{
@@ -581,6 +587,133 @@ function ChessWidget:buildLayout()
     self.dimen = Geom:new{ x = 0, y = 0, w = self.screen_w, h = self.screen_h }
 end
 
+--- The PinePhone's landscape screen: the board at the left, a square of the
+-- screen height; at its right, from the top, the title bar, the status line
+-- (and the far clock), then at the bottom the near clock, the moves and the
+-- buttons in rows of three (phonelayout.lua). The same widgets under the
+-- same names as buildLayout, so nothing else has to know which was built.
+function ChessWidget:buildPhoneLayout()
+    local m = PhoneLayout.metrics(self.screen_w, self.screen_h)
+    self.side_x = m.side_x
+
+    self.title_bar = TitleBar:new{
+        width = m.side_w,
+        fullscreen = true,
+        align = "center",
+        title = self.title_text or _("Chess"),
+        with_bottom_line = true,
+        close_callback = function()
+            self:explain(self.close_help or "close", function() self:onTitleClose() end)
+        end,
+        show_parent = self,
+    }
+    self.status_widget = TextWidget:new{
+        text = "",
+        face = Font:getFace("cfont", 20),
+        bold = true,
+        max_width = m.inner_w,
+    }
+    self.history_widget = TextWidget:new{
+        text = "",
+        face = Font:getFace("smallinfofont", 17),
+        max_width = m.inner_w,
+    }
+    -- The column is half as wide as the Elipsa's status line: the name of
+    -- the opening, which ends that line there, has a line of its own here
+    -- (updateStatus).
+    self.opening_widget = TextWidget:new{
+        text = "",
+        face = Font:getFace("smallinfofont", 17),
+        max_width = m.inner_w,
+    }
+
+    local clock_h = 0
+    if self.clock then
+        local face = Font:getFace("cfont", 30)
+        clock_h = TextWidget:new{ text = "0:00", face = face, bold = true }
+            :getSize().h + Size.padding.default
+        self.clock_far = ClockLine:new{
+            face = face, width = m.side_w, height = clock_h,
+            rotated = true,
+        }
+        self.clock_near = ClockLine:new{
+            face = face, width = m.side_w, height = clock_h,
+        }
+    end
+
+    -- Six buttons make two rows of three. The game's own row has seven: the
+    -- one that only matters on e-ink, Refresh, moves into the Options menu
+    -- (onOptionsMenu), where its hold action already is.
+    local specs = self:rowSpecs()
+    self.refresh_in_menu = false
+    if #specs > 6 then
+        for i, spec in ipairs(specs) do
+            if spec.id == "refresh" then
+                table.remove(specs, i)
+                self.refresh_in_menu = true
+                break
+            end
+        end
+    end
+
+    local span = m.gap
+    local fixed_h = self.title_bar:getHeight()
+        + self.status_widget:getSize().h
+        + self.history_widget:getSize().h
+        + self.opening_widget:getSize().h
+        + span * 6
+        + (self.clock and (clock_h * 2 + span * 2) or 0)
+    self.buttons = {}
+    local grid = PhoneLayout.buttonGrid(specs, m.inner_w,
+        PhoneLayout.buttonHeight(#specs, self.screen_h - fixed_h, self.screen_h, m.gap),
+        m.gap, self.buttons, self)
+
+    self.board_view = BoardView:new{
+        board = self.game.board,
+        size = m.board_size,
+        flipped = self:initialFlipped(),
+        rotate_far_side = self.game.two_player,
+        piece_dir = self:pieceDir(),
+        show_coordinates = self.show_coordinates,
+    }
+
+    self.status_container = TrackedContainer:new{
+        dimen = Geom:new{ w = m.side_w, h = self.status_widget:getSize().h },
+        self.status_widget,
+    }
+    self.history_container = TrackedContainer:new{
+        dimen = Geom:new{ w = m.side_w, h = self.history_widget:getSize().h },
+        self.history_widget,
+    }
+
+    self.opening_container = TrackedContainer:new{
+        dimen = Geom:new{ w = m.side_w, h = self.opening_widget:getSize().h },
+        self.opening_widget,
+    }
+
+    local top = {
+        self.title_bar,
+        VerticalSpan:new{ width = span },
+        self.status_container,
+        VerticalSpan:new{ width = span },
+        self.opening_container,
+        VerticalSpan:new{ width = span },
+    }
+    local bottom = {}
+    if self.clock then
+        table.insert(top, self.clock_far)
+        table.insert(bottom, self.clock_near)
+        table.insert(bottom, VerticalSpan:new{ width = span })
+    end
+    table.insert(bottom, self.history_container)
+    table.insert(bottom, VerticalSpan:new{ width = span })
+    table.insert(bottom, grid)
+    table.insert(bottom, VerticalSpan:new{ width = span })
+
+    self[1] = PhoneLayout.frame(self.screen_w, self.screen_h, m, self.board_view, top, bottom)
+    self.dimen = Geom:new{ x = 0, y = 0, w = self.screen_w, h = self.screen_h }
+end
+
 --- Throw the widget tree away and build it again.
 --
 -- Needed when the layout changes shape rather than just its contents: turning
@@ -592,6 +725,7 @@ function ChessWidget:rebuildLayout()
     if self.board_view then self.board_view:onCloseWidget() end
     if self.status_widget then self.status_widget:free() end
     if self.history_widget then self.history_widget:free() end
+    if self.opening_widget then self.opening_widget:free() end
     if self.clock_far then self.clock_far:free() end
     if self.clock_near then self.clock_near:free() end
     if self.forced_portrait then
@@ -738,7 +872,7 @@ end
 --==========================================================================
 
 function ChessWidget:updateStatus(text)
-    local status
+    local status, opening_line
     if text then
         status = text
     elseif self.game:isOver() then
@@ -759,12 +893,17 @@ function ChessWidget:updateStatus(text)
             status = status .. "  ·  " .. _("Check!")
         else
             local opening = self:openingName()
-            if opening then status = status .. "  ·  " .. opening end
+            if opening and self.opening_widget then
+                opening_line = opening       -- the phone: on its own line
+            elseif opening then
+                status = status .. "  ·  " .. opening
+            end
         end
     end
 
     self.status_line = status
     self.status_widget:setText(status)
+    if self.opening_widget then self.opening_widget:setText(opening_line or "") end
     self.history_widget:setText(self.game:historyText(6))
 
     -- Enable only what makes sense right now. The two menus stay live: what
@@ -821,15 +960,20 @@ function ChessWidget:refreshStatus()
     -- Copied rather than passed by reference: the containers rewrite their
     -- dimen on every paint, and UIManager holds the region until it refreshes.
     self:refreshRegion(self.status_container.dimen:copy(), "ui")
+    if self.opening_container then
+        self:refreshRegion(self.opening_container.dimen:copy(), "ui")
+    end
 
     -- The buttons are repainted too, because enabling or disabling one (Undo
     -- and Hint come and go with the state of the game) changes how it looks.
     local history_y = self.history_container.dimen.y
     if history_y and history_y > 0 then
+        -- On the phone all of this is in the column at the board's right.
+        local x = self.phone_layout and self.side_x or 0
         self:refreshRegion(Geom:new{
-            x = 0,
+            x = x,
             y = history_y,
-            w = self.screen_w,
+            w = self.screen_w - x,
             h = self.screen_h - history_y,
         }, "ui")
     end
@@ -1424,7 +1568,7 @@ end
 --- Everything to do with how the game looks and plays.
 function ChessWidget:onOptionsMenu()
     local level = Search.LEVELS[self.game.level]
-    return self:showMenu(_("Options"), {
+    local entries = {
         { text = ("%s: %s"):format(_("Piece set"), prettySetName(self.piece_set)),
           enabled = #self.piece_sets > 1,
           callback = function() self:onChoosePieceSet() end, help = "piece_set" },
@@ -1442,7 +1586,13 @@ function ChessWidget:onOptionsMenu()
         { text = self.show_coordinates and _("Hide coordinates")
                                         or _("Show coordinates"),
           callback = function() self:onToggleCoordinates() end, help = "coordinates" },
-    })
+    }
+    -- The phone layout has no Refresh button (buildPhoneLayout): it is here.
+    if self.refresh_in_menu then
+        table.insert(entries, 5, { text = _("Refresh screen now"),
+            callback = function() self:onForceRefresh() end, help = "refresh" })
+    end
+    return self:showMenu(_("Options"), entries)
 end
 
 function ChessWidget:onNewGame()
@@ -1852,6 +2002,7 @@ function ChessWidget:onCloseWidget()
     if self.board_view then self.board_view:onCloseWidget() end
     if self.status_widget then self.status_widget:free() end
     if self.history_widget then self.history_widget:free() end
+    if self.opening_widget then self.opening_widget:free() end
     if self.clock_far then self.clock_far:free() end
     if self.clock_near then self.clock_near:free() end
     if self.forced_portrait then

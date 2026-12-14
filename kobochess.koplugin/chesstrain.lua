@@ -45,6 +45,7 @@ local BoardView = require("boardview")
 local HelpDialog = require("chesshelpdialog")
 local Masters = require("kobochess.masters")
 local Openings = require("kobochess.openings")
+local PhoneLayout = require("phonelayout")
 local Puzzles = require("kobochess.puzzles")
 
 local Screen = Device.screen
@@ -178,6 +179,7 @@ function TrainWidget:buildLayout()
     if self.board_view then self.board_view:onCloseWidget() end
     if self.status_widget then self.status_widget:free() end
     if self.info_widget then self.info_widget:free() end
+    if PhoneLayout.phoneLandscape() then return self:buildPhoneLayout() end
 
     local margin = Size.padding.large
     self.title_bar = TitleBar:new{
@@ -244,6 +246,69 @@ function TrainWidget:buildLayout()
             row,
         },
     }
+end
+
+--- The PinePhone's landscape screen: the board at the left, and at its
+-- right the title bar and the status line at the top, the info line and the
+-- buttons (two rows of three) at the bottom. See phonelayout.lua.
+function TrainWidget:buildPhoneLayout()
+    local m = PhoneLayout.metrics(self.screen_w, self.screen_h)
+    self.side_x = m.side_x
+
+    self.title_bar = TitleBar:new{
+        width = m.side_w,
+        fullscreen = true,
+        align = "center",
+        title = MODE_TITLES[self.mode],
+        with_bottom_line = true,
+        close_callback = function() self:onCloseApp() end,
+        show_parent = self,
+    }
+    self.status_widget = TextWidget:new{
+        text = "", face = Font:getFace("cfont", 20), bold = true,
+        max_width = m.inner_w,
+    }
+    self.info_widget = TextWidget:new{
+        text = "", face = Font:getFace("smallinfofont", 17),
+        max_width = m.inner_w,
+    }
+
+    local span = m.gap
+    local fixed_h = self.title_bar:getHeight() + self.status_widget:getSize().h
+        + self.info_widget:getSize().h + span * 5
+    local specs = self:buttonSpecs()
+    self.buttons = {}
+    local grid = PhoneLayout.buttonGrid(specs, m.inner_w,
+        PhoneLayout.buttonHeight(#specs, self.screen_h - fixed_h, self.screen_h, m.gap),
+        m.gap, self.buttons, self)
+
+    self.board_view = BoardView:new{
+        board = Board.new(),
+        size = m.board_size,
+        flipped = false,
+        piece_dir = self.piece_dir,
+        show_coordinates = self.show_coordinates,
+    }
+    self.snapshot = nil
+
+    self.status_container = TrackedContainer:new{
+        dimen = Geom:new{ w = m.side_w, h = self.status_widget:getSize().h },
+        self.status_widget,
+    }
+    self.info_container = TrackedContainer:new{
+        dimen = Geom:new{ w = m.side_w, h = self.info_widget:getSize().h },
+        self.info_widget,
+    }
+    self[1] = PhoneLayout.frame(self.screen_w, self.screen_h, m, self.board_view, {
+        self.title_bar,
+        VerticalSpan:new{ width = span },
+        self.status_container,
+    }, {
+        self.info_container,
+        VerticalSpan:new{ width = span },
+        grid,
+        VerticalSpan:new{ width = span },
+    })
 end
 
 --- One row of buttons: the part's own menu at the left, Train at the right.
@@ -331,7 +396,9 @@ function TrainWidget:refreshText()
     end
     local y = self.info_container.dimen.y
     if y and y > 0 then
-        UIManager:setDirty(self, "ui", Geom:new{ x = 0, y = y, w = self.screen_w, h = self.screen_h - y })
+        -- on the phone all of this is in the column at the board's right
+        local x = self.side_x or 0
+        UIManager:setDirty(self, "ui", Geom:new{ x = x, y = y, w = self.screen_w - x, h = self.screen_h - y })
     end
 end
 

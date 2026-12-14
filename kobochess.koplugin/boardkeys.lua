@@ -2,7 +2,9 @@
 The board from a keyboard (the PinePhone's keyboard case; nothing on a Kobo,
 which has no keys).
 
-  arrows          move a cursor over the board (corner marks on a square)
+  arrows          move a cursor over the board (corner marks on a square).
+                  On the PinePhone's keyboard the arrows are Fn with . ' [ ]:
+                  here those four keys move the cursor without Fn too.
   Enter, Space    as a tap on the cursor's square: pick a piece up, put it down
   a-h, 1-8        a letter moves the cursor to that file, a digit to that rank
                   and taps: "e2" then "e4" plays e2-e4
@@ -30,6 +32,8 @@ local KEYS = { M = "game", T = "train", U = "undo", I = "hint", L = "flip", R = 
 
 local FILES = { A = 0, B = 1, C = 2, D = 3, E = 4, F = 5, G = 6, H = 7 }
 local STEP = { Up = { 0, -1 }, Down = { 0, 1 }, Left = { -1, 0 }, Right = { 1, 0 } }
+-- the keys that carry the arrows on the PinePhone's keyboard, without Fn
+STEP["."], STEP["["], STEP["'"], STEP["]"] = STEP.Up, STEP.Down, STEP.Left, STEP.Right
 
 -- The cursor's square as column and row on the screen (0..7, from the top
 -- left), whichever way round the board is; and back.
@@ -128,7 +132,7 @@ function BoardKeys.install(widget)
     if not Device:hasKeys() then return end
     for name, fn in pairs(Methods) do widget[name] = fn end
     local ev = widget.key_events or {}
-    ev.BoardKeyMove = { { { "Up", "Down", "Left", "Right" } } }
+    ev.BoardKeyMove = { { { "Up", "Down", "Left", "Right", ".", "[", "'", "]" } } }
     ev.BoardKeyPress = { { { "Press", " " } } }
     ev.BoardKeySquare = { { { "A", "B", "C", "D", "E", "F", "G", "H", "1", "2", "3", "4", "5", "6", "7", "8" } } }
     local buttons = {}

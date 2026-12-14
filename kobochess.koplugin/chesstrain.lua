@@ -106,6 +106,7 @@ function TrainWidget:init()
     if Device:hasKeys() then
         self.key_events = { Close = { { Device.input.group.Back } } }
     end
+    require("boardkeys").install(self)      -- the board from a keyboard
     local all = Geom:new{ x = 0, y = 0, w = self.screen_w, h = self.screen_h }
     self.ges_events = {
         Tap = { GestureRange:new{ ges = "tap", range = all } },

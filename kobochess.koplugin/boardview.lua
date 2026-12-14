@@ -368,6 +368,21 @@ function BoardView:paintSquareMarks(bb, px, py, sq, is_light)
         end
     end
 
+    -- The keyboard's cursor (boardkeys.lua): a mark in each corner, which
+    -- no other highlight uses, so it reads over any of them.
+    if sq == self.cursor then
+        local len, bw = math.floor(sqs / 3), Screen:scaleBySize(5)
+        for _, c in ipairs({ { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 } }) do
+            local cx, cy = px + c[1] * (sqs - len), py + c[2] * (sqs - len)
+            local ex, ey = px + c[1] * (sqs - bw), py + c[2] * (sqs - bw)
+            -- a white edge inside the black one: seen on dark squares too
+            bb:paintRect(cx, py + c[2] * (sqs - 2 * bw), len, 2 * bw, self.palette.light)
+            bb:paintRect(px + c[1] * (sqs - 2 * bw), cy, 2 * bw, len, self.palette.light)
+            bb:paintRect(cx, ey, len, bw, ink)
+            bb:paintRect(ex, cy, bw, len, ink)
+        end
+    end
+
     -- A king in check gets a hatched square, distinguishable from the frames
     -- above without relying on colour.
     if sq == self.check_square then

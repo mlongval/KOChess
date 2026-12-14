@@ -273,6 +273,7 @@ function ChessWidget:init()
             Close = { { Device.input.group.Back } },
         }
     end
+    require("boardkeys").install(self)      -- the board from a keyboard
     self.ges_events = {
         Tap = {
             GestureRange:new{

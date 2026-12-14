@@ -21,6 +21,7 @@ local Font = require("ui/font")
 local FrameContainer = require("ui/widget/container/framecontainer")
 local Geom = require("ui/geometry")
 local InputContainer = require("ui/widget/container/inputcontainer")
+local ScrollTextWidget = require("ui/widget/scrolltextwidget")
 local Size = require("ui/size")
 local TextBoxWidget = require("ui/widget/textboxwidget")
 local TextWidget = require("ui/widget/textwidget")
@@ -54,6 +55,15 @@ function HelpDialog:init()
         callback = function() self:done() end,
     }
     local big = Size.span.vertical_large * 2
+    -- a long text scrolls rather than run off the screen (the PinePhone's
+    -- landscape screen is only 720 high), as in Quarry's help dialog
+    local body = TextBoxWidget:new{ text = self.text, face = Font:getFace("infofont"), width = inner }
+    local max_h = math.floor(Screen:getHeight() * 0.62)
+    if body:getSize().h > max_h then
+        body:free()
+        body = ScrollTextWidget:new{ text = self.text, face = Font:getFace("infofont"),
+            width = inner, height = max_h, dialog = self }
+    end
     self.frame = FrameContainer:new{
         background = Blitbuffer.COLOR_WHITE,
         bordersize = Size.border.window,
@@ -63,7 +73,7 @@ function HelpDialog:init()
             align = "left",
             TextWidget:new{ text = self.title, face = Font:getFace("tfont"), bold = true, max_width = inner },
             VerticalSpan:new{ width = big },
-            TextBoxWidget:new{ text = self.text, face = Font:getFace("infofont"), width = inner },
+            body,
             VerticalSpan:new{ width = big },
             self.check,
             VerticalSpan:new{ width = big },
